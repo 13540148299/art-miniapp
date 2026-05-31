@@ -1,0 +1,14 @@
+{
+  "name": "艺术作品展示",
+  "appid": "__UNI__ARTWORKS",
+  "description": "艺术作品展示微信小程序",
+  "versionName": "0.1.0",
+  "versionCode": "100",
+  "mp-weixin": {
+    "appid": "",
+    "setting": {
+      "urlCheck": false
+    },
+    "usingComponents": true
+  }
+}

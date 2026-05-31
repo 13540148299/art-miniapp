@@ -1,0 +1,23 @@
+{
+  "name": "art-miniapp",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev:mp-weixin": "uni -p mp-weixin",
+    "build:mp-weixin": "uni build -p mp-weixin",
+    "type-check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@dcloudio/uni-app": "3.0.0-alpha-1000920260514001",
+    "@dcloudio/uni-mp-weixin": "3.0.0-alpha-1000920260514001",
+    "vue": "3.4.21"
+  },
+  "devDependencies": {
+    "@dcloudio/types": "3.4.31",
+    "@dcloudio/vite-plugin-uni": "3.0.0-alpha-1000920260514001",
+    "typescript": "^5.8.3",
+    "vite": "npm:rolldown-vite@7.3.1",
+    "vue-tsc": "^2.2.8"
+  }
+}
