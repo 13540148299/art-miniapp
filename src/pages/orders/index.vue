@@ -4,6 +4,7 @@ import { ref } from 'vue'
 
 import { formatPrice } from '../../services/cart'
 import { formatDateTime, getOrders, type Order, type OrderStatus } from '../../services/orders'
+import { isPaymentCancelledError, submitOrderPayment } from '../../services/payment'
 import { getToken, resolveAssetUrl } from '../../services/request'
 
 const tabs: Array<{ label: string; value: OrderStatus | '' }> = [
@@ -18,6 +19,7 @@ const orders = ref<Order[]>([])
 const activeStatus = ref<OrderStatus | ''>('')
 const loading = ref(false)
 const errorMessage = ref('')
+const payingOrderId = ref<number | null>(null)
 
 async function loadOrders() {
   if (!getToken()) {
@@ -52,6 +54,27 @@ function openDetail(order: Order) {
 
 function openArtworks() {
   uni.switchTab({ url: '/pages/artworks/index' })
+}
+
+async function handlePay(order: Order) {
+  if (payingOrderId.value !== null) {
+    return
+  }
+  payingOrderId.value = order.id
+  try {
+    const paidOrder = await submitOrderPayment(order)
+    orders.value =
+      activeStatus.value === 'pending_payment'
+        ? orders.value.filter((item) => item.id !== paidOrder.id)
+        : orders.value.map((item) => (item.id === paidOrder.id ? paidOrder : item))
+    uni.showToast({ title: '支付成功', icon: 'success' })
+  } catch (error) {
+    if (!isPaymentCancelledError(error)) {
+      uni.showToast({ title: error instanceof Error ? error.message : '支付失败', icon: 'none' })
+    }
+  } finally {
+    payingOrderId.value = null
+  }
 }
 
 onShow(() => {
@@ -111,6 +134,11 @@ onPullDownRefresh(() => {
         <view class="order-footer">
           <text class="time-text">{{ formatDateTime(order.created_at) }}</text>
           <text class="amount-text">共 {{ order.total_quantity }} 件 · {{ formatPrice(order.total_amount) }}</text>
+        </view>
+        <view v-if="order.status === 'pending_payment'" class="order-actions">
+          <button class="pay-button" :disabled="payingOrderId !== null" @tap.stop="handlePay(order)">
+            {{ payingOrderId === order.id ? '处理中...' : '去支付' }}
+          </button>
         </view>
       </view>
     </view>
@@ -256,6 +284,12 @@ onPullDownRefresh(() => {
   margin-top: 22rpx;
 }
 
+.order-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 20rpx;
+}
+
 .time-text {
   color: #667085;
   font-size: 23rpx;
@@ -265,5 +299,17 @@ onPullDownRefresh(() => {
   color: #18212f;
   font-size: 25rpx;
   font-weight: 700;
+}
+
+.pay-button {
+  margin: 0;
+  width: 160rpx;
+  height: 60rpx;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 700;
+  line-height: 60rpx;
+  background: #18212f;
+  border-radius: 8rpx;
 }
 </style>

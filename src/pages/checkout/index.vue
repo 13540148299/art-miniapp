@@ -4,11 +4,13 @@ import { computed, ref } from 'vue'
 
 import { formatPrice, getCartItems, type CartItem } from '../../services/cart'
 import { checkoutOrder } from '../../services/orders'
+import { isPaymentCancelledError, submitOrderPayment } from '../../services/payment'
 import { getToken, resolveAssetUrl } from '../../services/request'
 
 const items = ref<CartItem[]>([])
-const loading = ref(false)
+const loading = ref(true)
 const submitting = ref(false)
+const errorMessage = ref('')
 const contactName = ref('')
 const contactPhone = ref('')
 const shippingAddress = ref('')
@@ -25,17 +27,19 @@ async function loadCart() {
     return
   }
   loading.value = true
+  errorMessage.value = ''
   try {
     const result = await getCartItems()
     items.value = result.items
-    if (!result.items.length) {
-      uni.showToast({ title: '购物车为空', icon: 'none' })
-    }
   } catch (error) {
-    uni.showToast({ title: error instanceof Error ? error.message : '订单确认加载失败', icon: 'none' })
+    errorMessage.value = error instanceof Error ? error.message : '订单确认加载失败'
   } finally {
     loading.value = false
   }
+}
+
+function openArtworks() {
+  uni.switchTab({ url: '/pages/artworks/index' })
 }
 
 function validateForm() {
@@ -66,8 +70,16 @@ async function submitOrder() {
       shipping_address: shippingAddress.value.trim(),
       remark: remark.value.trim() || null,
     })
-    uni.showToast({ title: '下单成功', icon: 'success' })
-    uni.redirectTo({ url: `/pages/order-detail/index?id=${order.id}` })
+    try {
+      const paidOrder = await submitOrderPayment(order)
+      uni.showToast({ title: '支付成功', icon: 'success' })
+      uni.redirectTo({ url: `/pages/order-detail/index?id=${paidOrder.id}` })
+    } catch (paymentError) {
+      if (!isPaymentCancelledError(paymentError)) {
+        uni.showToast({ title: paymentError instanceof Error ? paymentError.message : '支付失败', icon: 'none' })
+      }
+      uni.redirectTo({ url: `/pages/order-detail/index?id=${order.id}` })
+    }
   } catch (error) {
     uni.showToast({ title: error instanceof Error ? error.message : '下单失败', icon: 'none' })
   } finally {
@@ -83,8 +95,11 @@ onLoad(() => {
 <template>
   <view class="page checkout-page">
     <view v-if="loading" class="state-panel">正在加载订单信息...</view>
+    <view v-else-if="errorMessage" class="state-panel error-state" @tap="loadCart">
+      {{ errorMessage }}，点击重试
+    </view>
 
-    <template v-else>
+    <view v-else class="checkout-content">
       <view class="form-panel">
         <text class="panel-title">收货信息</text>
         <input v-model="contactName" class="form-input" placeholder="收货人姓名" />
@@ -98,7 +113,11 @@ onLoad(() => {
           <text class="panel-title">作品清单</text>
           <text class="panel-meta">{{ totalQuantity }} 件</text>
         </view>
-        <view v-if="!hasItems" class="empty-text">购物车为空，请先选择作品。</view>
+        <view v-if="!hasItems" class="empty-box">
+          <text class="empty-title">购物车为空</text>
+          <text class="empty-text">请先选择作品，再回来提交订单。</text>
+          <button class="empty-button" @tap="openArtworks">去选作品</button>
+        </view>
         <view v-for="item in items" :key="item.artwork_id" class="checkout-item">
           <image v-if="item.cover_url" class="cover" mode="aspectFill" :src="resolveAssetUrl(item.cover_url)" />
           <view v-else class="cover empty-cover">暂无图片</view>
@@ -120,7 +139,7 @@ onLoad(() => {
           {{ submitting ? '提交中...' : '提交订单' }}
         </button>
       </view>
-    </template>
+    </view>
   </view>
 </template>
 
@@ -142,6 +161,10 @@ onLoad(() => {
   padding: 48rpx 24rpx;
   color: #667085;
   text-align: center;
+}
+
+.error-state {
+  color: #b42318;
 }
 
 .form-panel,
@@ -206,10 +229,37 @@ onLoad(() => {
   height: 112rpx;
 }
 
-.empty-text {
+.empty-box {
   padding: 36rpx 0 12rpx;
-  color: #667085;
   text-align: center;
+}
+
+.empty-title,
+.empty-text {
+  display: block;
+}
+
+.empty-title {
+  color: #18212f;
+  font-size: 30rpx;
+  font-weight: 700;
+}
+
+.empty-text {
+  margin-top: 10rpx;
+  color: #667085;
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.empty-button {
+  margin-top: 24rpx;
+  width: 180rpx;
+  color: #fff;
+  font-size: 24rpx;
+  font-weight: 700;
+  background: #18212f;
+  border-radius: 8rpx;
 }
 
 .checkout-item {

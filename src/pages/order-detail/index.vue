@@ -8,10 +8,10 @@ import {
   completeOrder,
   formatDateTime,
   getOrder,
-  payOrder,
   type Order,
   type OrderItem,
 } from '../../services/orders'
+import { isPaymentCancelledError, submitOrderPayment } from '../../services/payment'
 import { resolveAssetUrl } from '../../services/request'
 
 const orderId = ref('')
@@ -66,6 +66,23 @@ async function runAction(action: () => Promise<Order>, successText: string) {
     uni.showToast({ title: successText, icon: 'success' })
   } catch (error) {
     uni.showToast({ title: error instanceof Error ? error.message : '操作失败', icon: 'none' })
+  } finally {
+    actionLoading.value = false
+  }
+}
+
+async function handlePay() {
+  if (!order.value || actionLoading.value) {
+    return
+  }
+  actionLoading.value = true
+  try {
+    refreshOrder(await submitOrderPayment(order.value))
+    uni.showToast({ title: '支付成功', icon: 'success' })
+  } catch (error) {
+    if (!isPaymentCancelledError(error)) {
+      uni.showToast({ title: error instanceof Error ? error.message : '支付失败', icon: 'none' })
+    }
   } finally {
     actionLoading.value = false
   }
@@ -140,9 +157,9 @@ onLoad((query) => {
           v-if="order.status === 'pending_payment'"
           class="primary-button"
           :disabled="actionLoading"
-          @tap="runAction(() => payOrder(order?.id || orderId), '支付成功')"
+          @tap="handlePay"
         >
-          去支付
+          {{ actionLoading ? '处理中...' : '去支付' }}
         </button>
         <button
           v-if="order.status === 'paid'"
