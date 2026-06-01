@@ -68,7 +68,7 @@ async function loadInteraction() {
   try {
     interaction.value = await getInteraction(artwork.value.id)
   } catch (error) {
-    // 互动状态失败不影响作品详情展示，用户操作时再提示登录或重试。
+    // 互动状态加载失败不影响作品详情展示，用户操作时再提示登录或重试。
     console.warn('互动状态加载失败', error)
   }
 }
@@ -152,38 +152,52 @@ onLoad((query) => {
     </view>
 
     <template v-else-if="artwork">
-      <video
-        v-if="artwork.display_type === 'video' && displayUrl"
-        class="media-preview"
-        :src="displayUrl"
-        controls
-        object-fit="contain"
-      />
-      <image v-else-if="displayUrl" class="media-preview" mode="aspectFit" :src="displayUrl" />
-      <view v-else class="media-preview empty-media">暂无展示资源</view>
+      <view class="media-shell">
+        <video
+          v-if="artwork.display_type === 'video' && displayUrl"
+          class="media-preview"
+          :src="displayUrl"
+          controls
+          object-fit="contain"
+        />
+        <image v-else-if="displayUrl" class="media-preview" mode="aspectFit" :src="displayUrl" />
+        <view v-else class="media-preview empty-media">暂无展示资源</view>
+      </view>
 
       <view class="content">
-        <text class="title">{{ artwork.title }}</text>
-        <text class="price-text">{{ formatPrice(getArtworkPrice(artwork)) }}</text>
-        <view class="action-bar">
-          <button
-            class="action-button"
-            :class="{ active: interaction?.is_favorited }"
-            :disabled="actionLoading"
-            @tap="toggleFavorite"
-          >
-            {{ interaction?.is_favorited ? '已收藏' : '收藏' }}
-          </button>
-          <button
-            class="action-button"
-            :class="{ active: interaction?.is_liked }"
-            :disabled="actionLoading"
-            @tap="toggleLike"
-          >
-            {{ interaction?.is_liked ? '已点赞' : '点赞' }} {{ interaction?.like_count || 0 }}
-          </button>
-          <button class="action-button cart-action" @tap="handleAddCart">加入购物车</button>
+        <view class="headline-card">
+          <view class="title-row">
+            <view class="title-main">
+              <text class="eyebrow">{{ artwork.category_name || '艺术作品' }}</text>
+              <text class="title">{{ artwork.title }}</text>
+              <text class="artist-name">{{ artwork.artist_name }}</text>
+            </view>
+            <view class="price-pill">
+              <text class="price-label">售价</text>
+              <text class="price-text">{{ formatPrice(getArtworkPrice(artwork)) }}</text>
+            </view>
+          </view>
+
+          <view class="action-bar">
+            <button
+              class="action-button"
+              :class="{ active: interaction?.is_favorited }"
+              :disabled="actionLoading"
+              @tap="toggleFavorite"
+            >
+              {{ interaction?.is_favorited ? '已收藏' : '收藏' }}
+            </button>
+            <button
+              class="action-button"
+              :class="{ active: interaction?.is_liked }"
+              :disabled="actionLoading"
+              @tap="toggleLike"
+            >
+              {{ interaction?.is_liked ? '已点赞' : '点赞' }} {{ interaction?.like_count || 0 }}
+            </button>
+          </view>
         </view>
+
         <view class="meta-panel">
           <view v-for="row in detailRows" :key="row.label" class="meta-row">
             <text class="meta-label">{{ row.label }}</text>
@@ -196,6 +210,14 @@ onLoad((query) => {
           <text class="description">{{ artwork.description || '暂无作品介绍' }}</text>
         </view>
       </view>
+
+      <view class="purchase-bar">
+        <view>
+          <text class="purchase-label">当前价格</text>
+          <text class="purchase-price">{{ formatPrice(getArtworkPrice(artwork)) }}</text>
+        </view>
+        <button class="cart-action" @tap="handleAddCart">加入购物车</button>
+      </view>
     </template>
   </view>
 </template>
@@ -203,138 +225,244 @@ onLoad((query) => {
 <style scoped>
 .detail-page {
   min-height: 100vh;
-  background: #f7f4ee;
+  padding-bottom: 156rpx;
+  background:
+    linear-gradient(180deg, #efe5d8 0, #f7f4ee 460rpx),
+    #f7f4ee;
 }
 
 .state-box {
   margin: 32rpx;
-  padding: 48rpx 24rpx;
+  padding: 56rpx 28rpx;
   color: #667085;
   text-align: center;
   background: #fff;
   border: 1rpx solid #efe5d8;
-  border-radius: 14rpx;
-  box-shadow: 0 14rpx 32rpx rgba(31, 41, 51, 0.06);
+  border-radius: 8rpx;
+  box-shadow: 0 18rpx 40rpx rgba(31, 41, 51, 0.08);
 }
 
 .error-state {
   color: #b42318;
 }
 
+.media-shell {
+  padding: 24rpx 24rpx 0;
+  background: #161d29;
+}
+
 .media-preview {
+  display: block;
   width: 100%;
-  height: 620rpx;
-  background: #e4d7c5;
+  height: 640rpx;
+  background: #101722;
+  border-radius: 8rpx;
 }
 
 .empty-media {
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #8a8175;
+  color: #d8c7b2;
   font-size: 28rpx;
 }
 
 .content {
-  margin: -24rpx 28rpx 0;
-  padding: 32rpx;
-  background: #fff;
-  border: 1rpx solid #efe5d8;
-  border-radius: 18rpx 18rpx 0 0;
-  box-shadow: 0 -8rpx 36rpx rgba(31, 41, 51, 0.08);
+  padding: 24rpx 28rpx 32rpx;
 }
 
+.headline-card,
+.meta-panel,
+.section {
+  background: #fff;
+  border: 1rpx solid #eadfce;
+  border-radius: 8rpx;
+  box-shadow: 0 16rpx 38rpx rgba(31, 41, 51, 0.08);
+}
+
+.headline-card {
+  padding: 28rpx;
+}
+
+.title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24rpx;
+}
+
+.title-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.eyebrow,
 .title,
+.artist-name,
+.price-label,
+.price-text,
+.meta-label,
+.meta-value,
+.section-title,
 .description,
-.section-title {
+.purchase-label,
+.purchase-price {
   display: block;
 }
 
+.eyebrow {
+  color: #9a632e;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
 .title {
+  margin-top: 10rpx;
   color: #18212f;
   font-size: 44rpx;
-  font-weight: 700;
-  line-height: 1.3;
+  font-weight: 800;
+  line-height: 1.28;
+}
+
+.artist-name {
+  margin-top: 12rpx;
+  color: #667085;
+  font-size: 26rpx;
+}
+
+.price-pill {
+  flex: 0 0 204rpx;
+  box-sizing: border-box;
+  padding: 16rpx 18rpx;
+  text-align: right;
+  background: #fff7ed;
+  border: 1rpx solid #f1d4b2;
+  border-radius: 8rpx;
+}
+
+.price-label {
+  color: #9a632e;
+  font-size: 22rpx;
 }
 
 .price-text {
-  margin-top: 16rpx;
-  color: #bd7a36;
-  font-size: 36rpx;
-  font-weight: 700;
+  margin-top: 6rpx;
+  color: #bd5f22;
+  font-size: 30rpx;
+  font-weight: 800;
 }
 
 .action-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16rpx;
-  margin-top: 24rpx;
+  margin-top: 26rpx;
 }
 
 .action-button {
-  height: 76rpx;
-  color: #18212f;
+  margin: 0;
+  height: 74rpx;
+  color: #344054;
   font-size: 26rpx;
-  line-height: 76rpx;
-  background: #f7f4ee;
-  border: 1rpx solid #efe5d8;
+  line-height: 74rpx;
+  background: #f8f4ef;
+  border: 1rpx solid #eadfce;
   border-radius: 8rpx;
 }
 
-.action-button.active,
-.cart-action {
+.action-button.active {
   color: #fff;
   font-weight: 700;
   background: #bd7a36;
   border-color: #bd7a36;
 }
 
-.cart-action {
-  grid-column: 1 / span 2;
-  background: #18212f;
-  border-color: #18212f;
-}
-
 .meta-panel {
-  margin-top: 28rpx;
-  padding: 8rpx 20rpx;
-  background: #fffaf4;
-  border: 1rpx solid #efe5d8;
-  border-radius: 10rpx;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rpx;
+  margin-top: 22rpx;
+  overflow: hidden;
+  background: #eadfce;
 }
 
 .meta-row {
-  display: flex;
-  gap: 24rpx;
-  padding: 18rpx 0;
-  color: #344054;
-  font-size: 26rpx;
+  min-width: 0;
+  padding: 22rpx 20rpx;
+  background: #fffaf4;
 }
 
 .meta-label {
-  flex: 0 0 96rpx;
   color: #8a8175;
+  font-size: 23rpx;
 }
 
 .meta-value {
-  flex: 1;
-  min-width: 0;
+  overflow: hidden;
+  margin-top: 8rpx;
+  color: #18212f;
+  font-size: 27rpx;
+  font-weight: 700;
+  line-height: 1.4;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .section {
-  margin-top: 32rpx;
+  margin-top: 22rpx;
+  padding: 28rpx;
 }
 
 .section-title {
   color: #18212f;
-  font-size: 30rpx;
-  font-weight: 700;
+  font-size: 31rpx;
+  font-weight: 800;
 }
 
 .description {
   margin-top: 16rpx;
   color: #344054;
   font-size: 28rpx;
-  line-height: 1.7;
+  line-height: 1.75;
+}
+
+.purchase-bar {
+  position: fixed;
+  right: 24rpx;
+  bottom: 28rpx;
+  left: 24rpx;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20rpx;
+  padding: 18rpx 20rpx;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1rpx solid #eadfce;
+  border-radius: 8rpx;
+  box-shadow: 0 18rpx 48rpx rgba(31, 41, 51, 0.2);
+}
+
+.purchase-label {
+  color: #667085;
+  font-size: 22rpx;
+}
+
+.purchase-price {
+  margin-top: 4rpx;
+  color: #bd5f22;
+  font-size: 32rpx;
+  font-weight: 800;
+}
+
+.cart-action {
+  flex: 0 0 240rpx;
+  margin: 0;
+  height: 78rpx;
+  color: #fff;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 78rpx;
+  background: #18212f;
+  border-radius: 8rpx;
 }
 </style>

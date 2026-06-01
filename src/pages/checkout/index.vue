@@ -100,12 +100,35 @@ onLoad(() => {
     </view>
 
     <view v-else class="checkout-content">
+      <view class="checkout-hero">
+        <view>
+          <text class="hero-kicker">确认并支付</text>
+          <text class="hero-title">{{ formatPrice(totalAmount) }}</text>
+          <text class="hero-subtitle">共 {{ totalQuantity }} 件作品，请确认收货信息后提交订单。</text>
+        </view>
+      </view>
+
       <view class="form-panel">
-        <text class="panel-title">收货信息</text>
-        <input v-model="contactName" class="form-input" placeholder="收货人姓名" />
-        <input v-model="contactPhone" class="form-input" type="number" maxlength="11" placeholder="手机号" />
-        <textarea v-model="shippingAddress" class="form-textarea" maxlength="300" placeholder="详细收货地址" />
-        <textarea v-model="remark" class="form-textarea remark" maxlength="500" placeholder="订单备注（选填）" />
+        <view class="panel-header">
+          <text class="panel-title">收货信息</text>
+          <text class="panel-meta">必填</text>
+        </view>
+        <view class="field-block">
+          <text class="field-label">收货人</text>
+          <input v-model="contactName" class="form-input" placeholder="请输入收货人姓名" />
+        </view>
+        <view class="field-block">
+          <text class="field-label">手机号</text>
+          <input v-model="contactPhone" class="form-input" type="number" maxlength="11" placeholder="请输入手机号" />
+        </view>
+        <view class="field-block">
+          <text class="field-label">详细地址</text>
+          <textarea v-model="shippingAddress" class="form-textarea" maxlength="300" placeholder="请输入详细收货地址" />
+        </view>
+        <view class="field-block">
+          <text class="field-label">订单备注</text>
+          <textarea v-model="remark" class="form-textarea remark" maxlength="500" placeholder="可填写装裱、配送等备注" />
+        </view>
       </view>
 
       <view class="order-panel">
@@ -132,11 +155,11 @@ onLoad(() => {
 
       <view class="submit-bar">
         <view>
-          <text class="submit-label">合计</text>
+          <text class="submit-label">应付金额</text>
           <text class="submit-price">{{ formatPrice(totalAmount) }}</text>
         </view>
         <button class="submit-button" :disabled="submitting || !hasItems" @tap="submitOrder">
-          {{ submitting ? '提交中...' : '提交订单' }}
+          {{ submitting ? '提交中...' : '提交并支付' }}
         </button>
       </view>
     </view>
@@ -145,20 +168,24 @@ onLoad(() => {
 
 <style scoped>
 .checkout-page {
-  padding-bottom: 164rpx;
+  padding-bottom: 166rpx;
+  background:
+    linear-gradient(180deg, #efe5d8 0, #f7f4ee 360rpx),
+    #f7f4ee;
 }
 
 .state-panel,
 .form-panel,
-.order-panel {
+.order-panel,
+.checkout-hero {
   background: #fff;
-  border: 1rpx solid #efe5d8;
-  border-radius: 14rpx;
-  box-shadow: 0 14rpx 32rpx rgba(31, 41, 51, 0.06);
+  border: 1rpx solid #eadfce;
+  border-radius: 8rpx;
+  box-shadow: 0 16rpx 38rpx rgba(31, 41, 51, 0.08);
 }
 
 .state-panel {
-  padding: 48rpx 24rpx;
+  padding: 56rpx 28rpx;
   color: #667085;
   text-align: center;
 }
@@ -167,23 +194,20 @@ onLoad(() => {
   color: #b42318;
 }
 
-.form-panel,
-.order-panel {
-  padding: 28rpx;
+.checkout-hero {
+  padding: 32rpx 28rpx;
+  color: #fff;
+  background:
+    linear-gradient(135deg, rgba(24, 33, 47, 0.98), rgba(74, 57, 39, 0.94)),
+    #18212f;
 }
 
-.order-panel {
-  margin-top: 24rpx;
-}
-
-.panel-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
+.hero-kicker,
+.hero-title,
+.hero-subtitle,
 .panel-title,
 .panel-meta,
+.field-label,
 .item-title,
 .item-meta,
 .item-price,
@@ -192,37 +216,80 @@ onLoad(() => {
   display: block;
 }
 
+.hero-kicker {
+  color: #d7b98e;
+  font-size: 24rpx;
+  font-weight: 700;
+}
+
+.hero-title {
+  margin-top: 10rpx;
+  font-size: 44rpx;
+  font-weight: 800;
+}
+
+.hero-subtitle {
+  margin-top: 10rpx;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 25rpx;
+  line-height: 1.5;
+}
+
+.form-panel,
+.order-panel {
+  margin-top: 24rpx;
+  padding: 28rpx;
+}
+
+.panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
 .panel-title {
   color: #18212f;
-  font-size: 32rpx;
-  font-weight: 700;
+  font-size: 31rpx;
+  font-weight: 800;
 }
 
 .panel-meta {
   color: #9a632e;
   font-size: 24rpx;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+.field-block {
+  margin-top: 22rpx;
+}
+
+.field-label {
+  margin-bottom: 10rpx;
+  color: #667085;
+  font-size: 24rpx;
+  font-weight: 700;
 }
 
 .form-input,
 .form-textarea {
   box-sizing: border-box;
   width: 100%;
-  margin-top: 18rpx;
   padding: 0 24rpx;
-  background: #f7f4ee;
-  border: 1rpx solid #efe5d8;
+  color: #18212f;
+  font-size: 27rpx;
+  background: #f8f4ef;
+  border: 1rpx solid #eadfce;
   border-radius: 8rpx;
 }
 
 .form-input {
-  height: 78rpx;
+  height: 80rpx;
 }
 
 .form-textarea {
-  height: 148rpx;
+  height: 150rpx;
   padding-top: 20rpx;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .remark {
@@ -230,7 +297,7 @@ onLoad(() => {
 }
 
 .empty-box {
-  padding: 36rpx 0 12rpx;
+  padding: 42rpx 0 12rpx;
   text-align: center;
 }
 
@@ -242,7 +309,7 @@ onLoad(() => {
 .empty-title {
   color: #18212f;
   font-size: 30rpx;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .empty-text {
@@ -255,9 +322,11 @@ onLoad(() => {
 .empty-button {
   margin-top: 24rpx;
   width: 180rpx;
+  height: 68rpx;
   color: #fff;
   font-size: 24rpx;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 68rpx;
   background: #18212f;
   border-radius: 8rpx;
 }
@@ -266,7 +335,7 @@ onLoad(() => {
   display: flex;
   gap: 18rpx;
   padding: 22rpx 0;
-  border-bottom: 1rpx solid #efe5d8;
+  border-bottom: 1rpx solid #f0e7dc;
 }
 
 .checkout-item:last-child {
@@ -274,9 +343,9 @@ onLoad(() => {
 }
 
 .cover {
-  flex: 0 0 116rpx;
-  width: 116rpx;
-  height: 116rpx;
+  flex: 0 0 124rpx;
+  width: 124rpx;
+  height: 124rpx;
   background: #e4d7c5;
   border-radius: 8rpx;
 }
@@ -297,8 +366,8 @@ onLoad(() => {
 .item-title {
   overflow: hidden;
   color: #18212f;
-  font-size: 28rpx;
-  font-weight: 700;
+  font-size: 29rpx;
+  font-weight: 800;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -311,26 +380,27 @@ onLoad(() => {
 }
 
 .subtotal {
-  flex: 0 0 140rpx;
-  color: #bd7a36;
+  flex: 0 0 146rpx;
+  color: #bd5f22;
   font-size: 26rpx;
-  font-weight: 700;
+  font-weight: 800;
   text-align: right;
 }
 
 .submit-bar {
   position: fixed;
-  right: 28rpx;
-  bottom: 32rpx;
-  left: 28rpx;
+  right: 24rpx;
+  bottom: 28rpx;
+  left: 24rpx;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 18rpx;
   padding: 18rpx 20rpx;
-  background: #fff;
-  border: 1rpx solid #efe5d8;
-  border-radius: 14rpx;
-  box-shadow: 0 16rpx 42rpx rgba(31, 41, 51, 0.16);
+  background: rgba(255, 255, 255, 0.96);
+  border: 1rpx solid #eadfce;
+  border-radius: 8rpx;
+  box-shadow: 0 18rpx 48rpx rgba(31, 41, 51, 0.2);
 }
 
 .submit-label {
@@ -340,17 +410,25 @@ onLoad(() => {
 
 .submit-price {
   margin-top: 4rpx;
-  color: #bd7a36;
+  color: #bd5f22;
   font-size: 32rpx;
-  font-weight: 700;
+  font-weight: 800;
 }
 
 .submit-button {
+  flex: 0 0 226rpx;
   margin: 0;
-  width: 196rpx;
+  height: 78rpx;
   color: #fff;
-  font-weight: 700;
+  font-size: 28rpx;
+  font-weight: 800;
+  line-height: 78rpx;
   background: #18212f;
   border-radius: 8rpx;
+}
+
+.submit-button[disabled] {
+  color: rgba(255, 255, 255, 0.74);
+  background: #8a8175;
 }
 </style>
