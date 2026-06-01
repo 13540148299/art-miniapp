@@ -1,4 +1,4 @@
-export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://192.168.0.107:8000/api/v1'
+export const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://192.168.0.105:8000/api/v1'
 const API_ORIGIN = API_BASE_URL.replace(/\/api\/v\d+\/?$/, '')
 export const TOKEN_STORAGE_KEY = 'ART_MINIAPP_TOKEN'
 
@@ -32,7 +32,7 @@ export function request<T>(options: RequestOptions): Promise<T> {
         reject(new Error(body?.message || '请求失败，请稍后重试'))
       },
       fail: (error) => {
-        reject(new Error(error.errMsg || '网络异常，请检查后端服务是否已启动'))
+        reject(new Error(error.errMsg || `网络异常，请确认后端已通过局域网地址启动：${API_BASE_URL}`))
       },
     })
   })

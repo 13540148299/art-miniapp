@@ -29,6 +29,7 @@ const texts = {
   loginButton: '登录',
   saveButton: '保存资料',
   favorites: '我的收藏',
+  orders: '我的订单',
   view: '查看',
   logout: '退出登录',
   logoutAction: '退出',
@@ -236,6 +237,10 @@ function openFavorites() {
   uni.navigateTo({ url: '/pages/favorites/index' })
 }
 
+function openOrders() {
+  uni.navigateTo({ url: '/pages/orders/index' })
+}
+
 onShow(() => {
   void loadProfile()
 })
@@ -277,6 +282,10 @@ onUnmounted(() => {
     </view>
 
     <view v-if="profile" class="menu-list">
+      <view class="menu-item" @tap="openOrders">
+        <text>{{ texts.orders }}</text>
+        <text class="menu-arrow">{{ texts.view }}</text>
+      </view>
       <view class="menu-item" @tap="openFavorites">
         <text>{{ texts.favorites }}</text>
         <text class="menu-arrow">{{ texts.view }}</text>

@@ -105,7 +105,12 @@ function handleClearCart() {
 }
 
 function handleCheckout() {
-  uni.showToast({ title: '订单管理能力后续接入', icon: 'none' })
+  if (!getToken()) {
+    uni.showToast({ title: '请先登录', icon: 'none' })
+    uni.switchTab({ url: '/pages/profile/index' })
+    return
+  }
+  uni.navigateTo({ url: '/pages/checkout/index' })
 }
 
 onShow(() => {
